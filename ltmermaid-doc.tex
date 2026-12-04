@@ -170,6 +170,7 @@ flowchart LR
 \item \textbf{\texttt{Renderer}}:
   Prefix for the renderer command. If omitted, the default is \texttt{mmdc}.
   You can set it explicitly, for example \texttt{npx -y @mermaid-js/mermaid-cli}.
+  The command must accept \texttt{-i <input> -o <output.pdf>} in the same way as \texttt{mmdc}, and write a vector PDF.
 \end{itemize}
 \par}
 
@@ -182,9 +183,9 @@ flowchart LR
   Extra CLI arguments before \texttt{-i} / \texttt{-o} (merged after \texttt{-f} when it is passed).
 \item \textbf{\cmd{MermaidPdfFit} / \cmd{MermaidNoPdfFit}:}
   Always / never pass \texttt{-f} (\texttt{--pdfFit}) to the renderer.
-  By default, \texttt{-f} is passed only when \texttt{<renderer> --version} reports Mermaid CLI 11 or older
+  By default, \texttt{-f} is passed only when \texttt{<renderer> --version} reports Mermaid CLI 8 to 11
   (Mermaid CLI 12 removed \texttt{-f}). If the version cannot be detected, \texttt{-f} is not passed;
-  add \cmd{MermaidPdfFit} if you use Mermaid CLI 11 or older.
+  add \cmd{MermaidPdfFit} if you use Mermaid CLI 8 to 11.
 \item \textbf{\cmd{MermaidAdjustBoxOpts}\texttt{\{...\}}:}
   Full \texttt{adjustbox} key list around \cmd{includegraphics} (default
   \texttt{max width=0.9}\cmd{linewidth}\texttt{,center}).
@@ -389,7 +390,8 @@ stateDiagram-v2
 \section{Version history}
 
 \begin{description}
-\item[Version 1.2 (2026-10-23)] \sloppy Improved the handling of file paths on Windows (\TeX{} Live).
+\item[Version 1.2.1 (2026-12-04)] \sloppy \texttt{-f} is now passed only for Mermaid CLI 8 to 11, so that renderers other than the Mermaid CLI do not fail.
+\item[Version 1.2 (2026-10-23)] Improved the handling of file paths on Windows (\TeX{} Live).
 \item[Version 1.1 (2026-10-22)] Supported Mermaid CLI 12 (\texttt{-f} is passed only for Mermaid CLI 11 or older; added \cmd{MermaidPdfFit}), rendered diagrams only when their source or renderer settings change, and fixed output file name conflicts between the \texttt{mermaid} environment and \cmd{mermaidfile}.
 \item[Version 1.0c (2026-05-06)] Various bug fixes.
 \item[Version 1.0b (2026-04-29)] Added \cmd{mermaidfile} support.

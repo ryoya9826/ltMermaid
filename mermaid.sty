@@ -10,7 +10,7 @@
 % and version 1.3c or later is part of all distributions of LaTeX
 % version 2008/05/04 or later.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{mermaid}[2026/10/23 v1.2 Mermaid via Mermaid CLI / PDF]
+\ProvidesPackage{mermaid}[2026/12/04 v1.2.1 Mermaid via Mermaid CLI / PDF]
 \RequirePackage{shellesc}
 \RequirePackage{graphicx}
 \RequirePackage{adjustbox}
@@ -272,9 +272,11 @@
       {
         \__mermaid_get_major:V \l__mermaid_renderer_str
         \str_clear:N \l__mermaid_fit_str
+        % -f は Mermaid CLI 8〜11 のときだけ付ける．Mermaid CLI 以外の描画エンジンは
+        % 版の数字が小さいことが多く，-f を知らずに失敗するため
         \str_if_empty:NF \l__mermaid_major_str
           {
-            \int_compare:nNnT { \l__mermaid_major_str } < { 12 }
+            \int_compare:nT { 8 <= \l__mermaid_major_str < 12 }
               { \str_set:Nn \l__mermaid_fit_str { -f } }
           }
         \str_set:Nx \l__mermaid_tmp_str

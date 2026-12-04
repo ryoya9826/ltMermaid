@@ -10,7 +10,7 @@
 % and version 1.3c or later is part of all distributions of LaTeX
 % version 2008/05/04 or later.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{ltmermaid}[2026/10/23 v1.2 Mermaid via Mermaid CLI / PDF]
+\ProvidesPackage{ltmermaid}[2026/12/04 v1.2.1 Mermaid via Mermaid CLI / PDF]
 \RequirePackage{ifluatex}
 \ifluatex\else
   \PackageError{ltmermaid}{This package requires LuaLaTeX (lualatex).}{}
@@ -223,21 +223,26 @@ local function renderer_major_version(renderer)
   mermaid_cli._majors[renderer] = major
   return major or nil
 end
--- -f（--pdfFit）は Mermaid CLI 12 で廃止されたため，"auto" では 11 以前のときだけ付ける
+-- -f（--pdfFit）は Mermaid CLI 12 で廃止されたため，"auto" では Mermaid CLI 8〜11 のときだけ付ける．
+-- Mermaid CLI 以外の描画エンジンは版の数字が小さいことが多く，-f を知らずに失敗するため
 local function resolve_pdffit(setting, renderer)
   if setting ~= "auto" then
     return setting
   end
   local major = renderer_major_version(renderer)
   if major == nil then
-    mermaid_log("pdf-fit: could not detect the Mermaid CLI version; -f is not passed (use \\MermaidPdfFit for Mermaid CLI 11 or older)")
+    mermaid_log("pdf-fit: could not detect the Mermaid CLI version; -f is not passed (use \\MermaidPdfFit for Mermaid CLI 8 to 11)")
     return ""
   end
-  if major < 12 then
+  if major >= 8 and major < 12 then
     mermaid_log("pdf-fit: Mermaid CLI " .. tostring(major) .. " detected; passing -f")
     return "-f"
   end
-  mermaid_log("pdf-fit: Mermaid CLI " .. tostring(major) .. " detected; PDFs are fitted by default")
+  if major >= 12 then
+    mermaid_log("pdf-fit: Mermaid CLI " .. tostring(major) .. " detected; PDFs are fitted by default")
+  else
+    mermaid_log("pdf-fit: renderer version " .. tostring(major) .. " is not Mermaid CLI 8 to 11; -f is not passed")
+  end
   return ""
 end
 local function verify_pdf(path)
