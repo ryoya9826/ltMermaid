@@ -133,14 +133,14 @@ Whether using `mermaid` or `ltmermaid`, the following specification methods are 
 
 | Mechanism                                   | Purpose                                                                                                                              |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `\usepackage[Renderer=...]{mermaid}`, etc.  | The prefix of the execution command line. The default is `mmdc` if omitted.                                                          |
+| `\usepackage[Renderer=...]{mermaid}`, etc.  | The prefix of the execution command line. The default is `mmdc` if omitted. The command must accept `-i <input> -o <output.pdf>` in the same way as `mmdc`, and write a vector PDF. |
 | `\MermaidRendererOptions{...}`              | Extra CLI arguments passed before `-i` / `-o` (merged after `-f` when it is passed).                                                 |
 | `\MermaidPdfFit`                            | Always passes `-f` (`--pdfFit`) to the renderer.                                                                                     |
 | `\MermaidNoPdfFit`                          | Never passes `-f` (`--pdfFit`) to the renderer.                                                                                      |
 | `\MermaidAdjustBoxOpts{...}`                | Additional options for the [adjustbox](https://ctan.org/pkg/adjustbox) environment used for diagram placement (default is `max width=0.9\linewidth,center`). |
 | `\MermaidGraphicsOpts{...}`                 | Extra options passed to `\includegraphics` (e.g. `angle` or `trim`). The width is typically adjusted with `\MermaidAdjustBoxOpts`.   |
 
-By default, `-f` is passed only when `<renderer> --version` reports Mermaid CLI 11 or older (Mermaid CLI 12 removed `-f`). If the version cannot be detected, `-f` is not passed; add `\MermaidPdfFit` if you use Mermaid CLI 11 or older.
+By default, `-f` is passed only when `<renderer> --version` reports Mermaid CLI 8 to 11 (Mermaid CLI 12 removed `-f`). If the version cannot be detected, `-f` is not passed; add `\MermaidPdfFit` if you use Mermaid CLI 8 to 11.
 
 ---
 
@@ -167,6 +167,7 @@ For full explanations and diagram examples, see `mermaid-doc.tex` / `mermaid-doc
 
 ### `mermaid.sty`
 
+- Version 1.2.1 (2026-12-04): `-f` is now passed only for Mermaid CLI 8 to 11, so that renderers other than the Mermaid CLI do not fail.
 - Version 1.2 (2026-10-23): Supported Windows (TeX Live). All diagrams are rendered again on the first run after updating.
 - Version 1.1 (2026-10-22): Supported Mermaid CLI 12 (`-f` is passed only for Mermaid CLI 11 or older; added `\MermaidPdfFit`), rendered diagrams only when their source or renderer settings change, and supported `-output-directory`.
 - Version 1.0c (2026-05-06): Various bug fixes.
@@ -176,6 +177,7 @@ For full explanations and diagram examples, see `mermaid-doc.tex` / `mermaid-doc
 
 ### `ltmermaid.sty`
 
+- Version 1.2.1 (2026-12-04): `-f` is now passed only for Mermaid CLI 8 to 11, so that renderers other than the Mermaid CLI do not fail.
 - Version 1.2 (2026-10-23): Improved the handling of file paths on Windows (TeX Live).
 - Version 1.1 (2026-10-22): Supported Mermaid CLI 12 (`-f` is passed only for Mermaid CLI 11 or older; added `\MermaidPdfFit`), rendered diagrams only when their source or renderer settings change, and fixed output file name conflicts between the `mermaid` environment and `\mermaidfile`.
 - Version 1.0c (2026-05-06): Various bug fixes.
