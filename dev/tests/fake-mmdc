@@ -1,0 +1,46 @@
+#!/bin/sh
+# テスト用の偽の Mermaid CLI（mmdc）。run-tests.sh が mmdc という名前で PATH に置く
+#
+#   FAKE_MMDC_VERSION  --version で名乗る版（既定 11.17.0）。"mmdr 0.3.1" のような文字列も使える
+#   FAKE_MMDC_LOG      呼ばれたときの引数を1行ずつ追記するファイル（--version は記録しない）
+#   FAKE_MMDC_FAIL     1 なら何も書き出さずに失敗する
+#   FAKE_MMDC_PDF      -o に書き出す PDF
+#
+# -f は、Mermaid CLI 8〜11 を名乗るときだけ受け付ける。それ以外では、実際の
+# Mermaid CLI 12 や Mermaid CLI 以外の描画エンジンと同じく、知らない引数として失敗する。
+
+version="${FAKE_MMDC_VERSION:-11.17.0}"
+if [ "$1" = "--version" ]; then
+  echo "$version"
+  exit 0
+fi
+[ -n "$FAKE_MMDC_LOG" ] && echo "$*" >> "$FAKE_MMDC_LOG"
+if [ "$FAKE_MMDC_FAIL" = 1 ]; then
+  echo "fake-mmdc: failed on purpose" >&2
+  exit 1
+fi
+
+# 版の文字列から最初の数字（メジャーバージョン）を取り出す
+major=$(echo "$version" | sed -n 's/^[^0-9]*\([0-9][0-9]*\)\..*/\1/p')
+
+in=
+out=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -f)
+      if [ -z "$major" ] || [ "$major" -lt 8 ] || [ "$major" -ge 12 ]; then
+        echo "error: unknown option '-f'" >&2
+        exit 1
+      fi
+      ;;
+    -i) shift; in=$1 ;;
+    -o) shift; out=$1 ;;
+  esac
+  shift
+done
+
+if [ ! -f "$in" ]; then
+  echo "Input file \"$in\" doesn't exist" >&2
+  exit 1
+fi
+cp "$FAKE_MMDC_PDF" "$out"
