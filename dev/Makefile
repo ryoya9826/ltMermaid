@@ -5,7 +5,6 @@
 TOP=..
 LATEX=lualatex
 PDFLATEX=pdflatex
-L3BUILD=texlua $(shell kpsewhich l3build.lua)
 LATEX_OPTS=-shell-escape -interaction=nonstopmode
 DOCS=ltmermaid-doc.tex mermaid-doc.tex
 TEXMFLOCAL ?= $(shell kpsewhich --var-value=TEXMFLOCAL 2>/dev/null)
@@ -13,44 +12,32 @@ INSTALL_STY=$(addprefix $(TOP)/,ltmermaid.sty mermaid.sty)
 INSTALL_DOC=$(addprefix $(TOP)/,ltmermaid-doc.tex mermaid-doc.tex ltmermaid-doc-ja.tex mermaid-doc-ja.tex README.md)
 
 .DEFAULT_GOAL := help
-.PHONY: help all build test l3build-check l3build-luatex-check l3build-test l3build-clean install local-install clean
+.PHONY: help all build test install local-install clean
 
-all: build l3build-test
+all: build test
 
 build:
 	cd $(TOP) && $(LATEX) $(LATEX_OPTS) ltmermaid-doc.tex
 	cd $(TOP) && $(LATEX) $(LATEX_OPTS) mermaid-doc.tex
 
-test: l3build-test
-
-l3build-check:
-	$(L3BUILD) check
-
-l3build-luatex-check:
-	$(L3BUILD) check -c luatex
-
-l3build-test: l3build-check l3build-luatex-check
-
-l3build-clean:
-	$(L3BUILD) clean
+# 偽の描画エンジンで実行する。本物の描画エンジンで試すときは RENDERER=mmdc などを付ける
+test:
+	bash tests/run-tests.sh
 
 help:
 	@echo "Usage: make -C dev <target>"
 	@echo
 	@echo "Available targets:"
-	@echo "  all                  Build docs and run the full l3build test suite"
+	@echo "  all                  Build docs and run the tests"
 	@echo "  build                Build documentation only"
-	@echo "  test                 Run the full l3build test suite"
-	@echo "  l3build-check        Run l3build checks with pdfTeX"
-	@echo "  l3build-luatex-check Run l3build checks with LuaTeX"
-	@echo "  l3build-test         Run both l3build check configs"
-	@echo "  l3build-clean        Clean l3build-generated artifacts"
+	@echo "  test                 Run the tests with a fake renderer (RENDERER=mmdc to use a real one)"
 	@echo "  install              Install files into the global texmf tree"
 	@echo "  local-install        Install files into a local texmf tree"
 	@echo "  clean                Remove temporary build files"
 	@echo
 	@echo "Examples:"
-	@echo "  make -C dev all"
+	@echo "  make -C dev test"
+	@echo "  make -C dev test RENDERER=mmdc"
 	@echo "  make -C dev local-install LOCAL_MKTEX=/path/to/texmf"
 
 install: TEXMFLOCAL := $(TEXMFLOCAL)
